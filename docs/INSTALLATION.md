@@ -10,7 +10,7 @@
 
 ```bash
 # 1. Clone (or unzip) the project
-git clone https://github.com/Akhil-Bade/securegrc.git
+git clone https://github.com/Akhil-DSec/securegrc.git
 cd securegrc
 
 # 2. Create and activate a virtual environment

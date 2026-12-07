@@ -16,7 +16,7 @@ Python, Streamlit, FastAPI, SQLite, Plotly, reportlab, pytest.
 
 **Title:** SecureGRC — Enterprise Governance, Risk & Compliance Management System (personal project)
 **Description:** Python GRC platform (Streamlit, FastAPI, SQLite): risk register with scoring and heat maps, NIST CSF 2.0 / ISO 27001:2022 / SOC 2 mappings, audits, vendor risk, policies, simulated Splunk SIEM with SPL queries, and PDF/CSV reports. Synthetic data only; 33 pytest tests passing.
-**Link:** https://github.com/Akhil-Bade/securegrc
+**Link:** https://github.com/Akhil-DSec/securegrc
 
 ## Skills to list
 
@@ -32,4 +32,4 @@ A risk register with real scoring. NIST CSF 2.0, ISO 27001 Annex A, and SOC 2 ma
 
 Looking for GRC Analyst and Information Security Analyst roles, including H-1B sponsorship.
 
-GitHub: https://github.com/Akhil-Bade/securegrc
+GitHub: https://github.com/Akhil-DSec/securegrc

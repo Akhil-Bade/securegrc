@@ -9,7 +9,7 @@
 > certification is claimed, because none was measured or obtained.
 
 - **Project:** SecureGRC — Enterprise Governance, Risk & Compliance Management System
-- **Repository:** https://github.com/Akhil-Bade/securegrc
+- **Repository:** https://github.com/Akhil-DSec/securegrc
 - **Stack:** Python 3.12, Streamlit 1.68, FastAPI, SQLite, pandas, Plotly, reportlab, pytest
 - **Status:** Working lab system — code, tests, docs, and charts verified Dec 7, 2026
 

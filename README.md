@@ -7,7 +7,7 @@ A working, enterprise-style GRC platform built in Python: risk management, NIST 
 ## Quick start
 
 ```bash
-git clone https://github.com/Akhil-Bade/securegrc.git
+git clone https://github.com/Akhil-DSec/securegrc.git
 cd securegrc
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt

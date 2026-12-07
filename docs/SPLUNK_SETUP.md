@@ -9,7 +9,7 @@
 > What this guide does: it lets SecureGRC send GRC incidents/events to
 > your Splunk Enterprise trial through the HTTP Event Collector (HEC),
 > and lets you run the SPL queries from the
-> [splunk-siem-integration](https://github.com/Akhil-Bade/splunk-siem-integration)
+> [splunk-siem-integration](https://github.com/Akhil-DSec/splunk-siem-integration)
 > repo against those events. It does **not** make Splunk free, and it
 > does **not** certify anything.
 
@@ -43,7 +43,7 @@ Create that index before the token, or HEC will reject the events.
 1. In Splunk Web: **Settings → Indexes → New Index**.
 2. Index name: `sec_lab`. Leave the rest at defaults and save.
 3. This matches `conf/indexes.conf` in the
-   [splunk-siem-integration](https://github.com/Akhil-Bade/splunk-siem-integration)
+   [splunk-siem-integration](https://github.com/Akhil-DSec/splunk-siem-integration)
    repo, which defines the same index and the `cyber:*` sourcetypes.
 
 ## Step 3 — Enable HEC and create a token [NOT TESTED HERE]
