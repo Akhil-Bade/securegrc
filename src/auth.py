@@ -25,7 +25,7 @@ ROLES = ["admin", "grc_analyst", "auditor", "read_only"]
 # role -> modules the role may write to ("*" = all)
 WRITE_PERMISSIONS = {
     "admin": {"*"},
-    "grc_analyst": {"risks", "controls", "vendors", "policies", "incidents", "frameworks"},
+    "grc_analyst": {"risks", "controls", "vendors", "policies", "incidents", "frameworks", "splunk"},
     "auditor": {"audits", "findings"},
     "read_only": set(),
 }

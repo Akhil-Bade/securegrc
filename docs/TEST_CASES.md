@@ -1,7 +1,8 @@
 # Test Cases — SecureGRC
 
-33 tests, all passing (see TEST_RESULTS.md). Test files: `tests/test_risk.py`
-(9), `tests/test_frameworks_auth.py` (11), `tests/test_modules_reports.py` (13).
+45 tests, all passing (see TEST_RESULTS.md). Test files: `tests/test_risk.py`
+(9), `tests/test_frameworks_auth.py` (11), `tests/test_modules_reports.py` (13),
+`tests/test_splunk_hec.py` (12, mocked HTTP — no network).
 
 ## Risk scoring (test_risk.py)
 
@@ -50,3 +51,22 @@
 | M11 | risk register CSV header + R-001 + row count | exact |
 | M12 | PDF export produces bytes starting %PDF, >500 bytes | as stated |
 | M13 | remediation tracking: 8 open findings; report states "Open audit findings: 8" | exact |
+
+## Splunk HEC — real client, mocked HTTP (test_splunk_hec.py)
+
+All HTTP is mocked by patching `src.splunk._hec_request`; no network is used.
+
+| ID | Case | Expected |
+|---|---|---|
+| H1 | HEC config defaults (no token) | URL https://localhost:8088, empty token, verify_ssl False |
+| H2 | HEC config from env (URL/token/verify_ssl) | values read, trailing slash stripped |
+| H3 | client event/health URLs with trailing-slash URL | `/services/collector/event`, `/services/collector/health` |
+| H4 | payload fields | sourcetype cyber:grc, index sec_lab, host/source securegrc, int time |
+| H5 | send_event with no token | simulated result, `_hec_request` never called |
+| H6 | send_event success (mocked 200) | sent True, mode REAL, correct method/URL/token/payload |
+| H7 | send_event HTTP error | sent False, mode REAL, error contains the message |
+| H8 | test_connection success (mocked health 200) | ok True, get_status/integration_status mode REAL |
+| H9 | test_connection with no token | ok False, detail names SPLUNK_HEC_TOKEN, mode SIMULATED |
+| H10 | test_connection failure (mocked URLError) | ok False, detail contains the error, mode SIMULATED |
+| H11 | send_incident wraps fields | event_type incident, incident_id/severity/risk_id/control_id preserved |
+| H12 | token set but untested | mode SIMULATED, token_configured True, note says not verified |

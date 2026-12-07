@@ -2,15 +2,15 @@
 
 ## Resume bullet
 
-Built SecureGRC, an enterprise-style Governance, Risk & Compliance platform in Python (Streamlit, FastAPI, SQLite, Plotly) with 10 modules — risk management, NIST CSF 2.0, ISO 27001:2022, SOC 2 readiness, audit, vendor risk, policy, simulated Splunk SIEM, and reporting — on a synthetic dataset (25 risks, 83 controls, 200 Splunk events), with PBKDF2 authentication, role-based access, audit logging, and 33 passing pytest tests.
+Built SecureGRC, an enterprise-style Governance, Risk & Compliance platform in Python (Streamlit, FastAPI, SQLite, Plotly) with 10 modules — risk management, NIST CSF 2.0, ISO 27001:2022, SOC 2 readiness, audit, vendor risk, policy, simulated Splunk SIEM, and reporting — on a synthetic dataset (25 risks, 83 controls, 200 Splunk events), with PBKDF2 authentication, role-based access, audit logging, and 45 passing pytest tests.
 
 ## GitHub description
 
-SecureGRC — Enterprise Governance, Risk & Compliance Management System. Python, Streamlit, FastAPI, SQLite, Plotly. Risk register with scoring, NIST CSF 2.0 / ISO 27001:2022 / SOC 2 mappings, audits, vendors, policies, simulated Splunk SIEM, PDF/CSV reports. Synthetic data only; 33 pytest tests passing.
+SecureGRC — Enterprise Governance, Risk & Compliance Management System. Python, Streamlit, FastAPI, SQLite, Plotly. Risk register with scoring, NIST CSF 2.0 / ISO 27001:2022 / SOC 2 mappings, audits, vendors, policies, simulated Splunk SIEM, PDF/CSV reports. Synthetic data only; 45 pytest tests passing.
 
 ## 2-minute explanation
 
-"SecureGRC is a working GRC platform I built in Python to learn governance, risk, and compliance hands-on. It has a risk register with likelihood-times-impact scoring, mappings to NIST CSF 2.0, ISO 27001 Annex A, and SOC 2, plus audit, vendor, and policy modules. It also ingests synthetic Splunk events and maps them to risks and controls, and it generates eight reports as PDF or CSV. Everything runs on a fictional company with synthetic data — 25 risks, 83 controls, 200 Splunk events — and it's all tested: 33 pytest tests passing. The Splunk part is simulated, not live, and I'm upfront about that: the app labels it SIMULATED. The point is I can show a recruiter the dashboard, add a risk live, and explain every number, because every figure comes from the database."
+"SecureGRC is a working GRC platform I built in Python to learn governance, risk, and compliance hands-on. It has a risk register with likelihood-times-impact scoring, mappings to NIST CSF 2.0, ISO 27001 Annex A, and SOC 2, plus audit, vendor, and policy modules. It also ingests synthetic Splunk events and maps them to risks and controls, and it generates eight reports as PDF or CSV. Everything runs on a fictional company with synthetic data — 25 risks, 83 controls, 200 Splunk events — and it's all tested: 45 pytest tests passing. The Splunk part is simulated by default, and I'm upfront about that: the app labels it SIMULATED, and a real HEC mode is implemented but untested against a live Splunk. The point is I can show a recruiter the dashboard, add a risk live, and explain every number, because every figure comes from the database."
 
 ## 10-minute technical walkthrough
 
@@ -133,7 +133,7 @@ Clear ownership, version, approval, review date, and acknowledgement tracking. S
 ### Splunk
 
 **Q32. How is Splunk integrated?**
-Honestly: it isn't live. The integration is simulated — 200 synthetic events generated with seed 42, stored in SQLite, mapped to risks and controls. The status page says SIMULATED / NOT CONNECTED. The SPL library (6 queries) is written for a real Splunk index and ready to run in a trial.
+By default it is simulated — 200 synthetic events generated with seed 42, stored in SQLite, mapped to risks and controls, and the status page says SIMULATED / NOT CONNECTED. A real HEC mode is also implemented (`SplunkHECClient` in `src/splunk.py`, stdlib urllib, env `SPLUNK_HEC_URL` / `SPLUNK_HEC_TOKEN`, sourcetype `cyber:grc`, index `sec_lab`), with a "Test Splunk connection" button and 12 mocked-HTTP unit tests — but it has **not** been tested against a live Splunk; the mode only flips to REAL after a successful test, and `docs/SPLUNK_SETUP.md` documents the trial setup on your own PC. The SPL library (6 queries) is written for a real Splunk index and ready to run in a trial.
 
 **Q33. What SPL queries did you write?**
 Failed logins (5+ from one IP), suspicious auth, privileged account activity, unusual access (3+ hosts per user), incident trends by day, and top source IPs by failed logins.
@@ -142,7 +142,7 @@ Failed logins (5+ from one IP), suspicious auth, privileged account activity, un
 By documented rules: failed_login → R-001 (brute force), privileged_activity → R-004 (privileged access), malware_alert → R-002 (malware). Incidents carry both a risk_id and a control_id — e.g. INC-001 maps to R-001 and PR.AA-03.
 
 **Q35. What would you change to connect real Splunk?**
-Configure HEC or the Splunk REST API/SDK, replace `ingest_events()` with a real search, and only flip the status after a verified search returns events. That's documented in FUTURE.md.
+The HEC send path is already built (`SplunkHECClient`, test button, `/health` mode) — what remains is verifying it on a real Splunk Enterprise trial per `docs/SPLUNK_SETUP.md` (account, install, index, HEC token, env vars, test). After that, the next step is a REST API / SDK search path to read events back into SecureGRC, since HEC is send-only. That's documented in FUTURE.md.
 
 ### Risk assessment examples
 

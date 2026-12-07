@@ -18,7 +18,7 @@ from fastapi import FastAPI
 from src.database import connect, fetch_all
 from src.reports import risk_rows
 from src.risk import overall_risk_score
-from src.splunk import event_summary, integration_status
+from src.splunk import event_summary, get_status
 
 DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "securegrc.db")
 app = FastAPI(title="SecureGRC API", version="0.1.0")
@@ -30,7 +30,9 @@ def _conn():
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "splunk": integration_status()["mode"]}
+    # "REAL" only after a connection test succeeded in this process
+    # (see src/splunk.py get_status); otherwise "SIMULATED".
+    return {"status": "ok", "splunk": get_status()["mode"]}
 
 
 @app.get("/dashboard")

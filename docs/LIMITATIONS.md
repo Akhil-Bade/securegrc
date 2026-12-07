@@ -5,10 +5,7 @@ Honest limits of this lab project. Read before demonstrating it.
 1. **All data is synthetic.** The company, people, vendors, risks, audits,
    findings, and incidents are invented. Nothing here is a real audit,
    assessment, or compliance result.
-2. **Splunk is simulated, not live.** No Splunk instance is installed or
-   connected. The 200 events are generated locally, the SPL queries were
-   never executed in Splunk, and the status page says SIMULATED. Connecting
-   a real Splunk is a future step (see FUTURE.md).
+2. **Splunk is simulated by default; a real HEC mode is implemented but untested against live Splunk.** `src/splunk.py` now contains `SplunkHECClient` (stdlib urllib, env `SPLUNK_HEC_URL` / `SPLUNK_HEC_TOKEN`, `sourcetype=cyber:grc`, `index=sec_lab`), a "Test Splunk connection" button on the Splunk page, and `/health` reporting `REAL` only after a successful test. The HEC code is covered by 12 mocked-HTTP unit tests, and a dummy-token run fails gracefully with `connection refused` — but no live Splunk instance exists here, so the full path (trial install, HEC token, real event delivery, SPL queries against real events) has never been run. Follow `docs/SPLUNK_SETUP.md` on your own PC to verify it. HEC is send-only: reading events back from Splunk (REST API / SDK search) is still a future step (see FUTURE.md).
 3. **No certification is provided.** The ISO 27001 module is a gap
    assessment against Annex A; the SOC 2 module is a readiness assessment.
    Neither certifies anything and neither replaces an independent audit.

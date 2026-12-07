@@ -5,17 +5,49 @@ All results below are real outputs from commands run here. Nothing is
 fabricated. The fictional company is "Acme Financial Services" (invented);
 all data is synthetic.
 
-## pytest — 33 passed, 0 failed
+## pytest — 45 passed, 0 failed (after the real-Splunk HEC change)
 
 Command: `.venv/bin/python -m pytest -q`
 
 ```
-.................................                                        [100%]
-33 passed in 4.38s
+.............................................                            [100%]
+45 passed in 4.10s
 ```
 
 Breakdown: `tests/test_risk.py` 9, `tests/test_frameworks_auth.py` 11,
-`tests/test_modules_reports.py` 13. Full case list: `docs/TEST_CASES.md`.
+`tests/test_modules_reports.py` 13, `tests/test_splunk_hec.py` 12 (new).
+Full case list: `docs/TEST_CASES.md`.
+
+## Splunk HEC — real client, mocked HTTP only (no live Splunk here)
+
+Command: `.venv/bin/python -m pytest tests/test_splunk_hec.py -q`
+
+```
+............                                                             [100%]
+12 passed in 0.03s
+```
+
+The 12 tests mock `src.splunk._hec_request` (no network): HEC config
+defaults and env parsing, event/health URL construction, payload fields
+(`sourcetype=cyber:grc`, `index=sec_lab`), no-token fallback (nothing
+sent, mode SIMULATED), successful send, HTTP-error handling, connection
+test success/failure with the exact error message, incident wrapping,
+and "token set but untested" status.
+
+Real-process check with a dummy token and no Splunk running (proves the
+failure path is graceful, not a crash):
+
+```
+$ SPLUNK_HEC_TOKEN=dummy-token .venv/bin/python -c "..."
+configured: True | url: https://localhost:8088/services/collector/event
+test_connection: {'ok': False, 'detail': 'HEC connection failed: <urlopen error [Errno 111] Connection refused>'}
+status mode: SIMULATED
+send_event: {'sent': False, 'mode': 'REAL', 'error': 'HEC send failed: <urlopen error [Errno 111] Connection refused>'}
+```
+
+Streamlit smoke test after the HEC change: `streamlit run app.py`
+(port 8502) → **HTTP 200**. FastAPI `/health` with no token:
+`{"status": "ok", "splunk": "SIMULATED"}`.
 
 ## Seed — synthetic dataset
 
@@ -95,8 +127,11 @@ wrote docs/screenshots/controls-by-framework.png
 
 - **No real Streamlit dashboard screenshot exists.** Take one by running
   `streamlit run app.py` on your own machine and screenshotting the browser.
-- **No live Splunk connection.** All Splunk figures are synthetic; no SPL
-  query was executed in Splunk.
+- **No live Splunk connection tested.** The HEC client (`SplunkHECClient`)
+  is implemented and unit-tested with mocked HTTP, but no trial install,
+  HEC token, or real event delivery has been run. All Splunk figures are
+  still synthetic; no SPL query was executed in Splunk. Verify it on your
+  own PC per `docs/SPLUNK_SETUP.md`.
 - **No PostgreSQL test.** The migration path is documented, not run.
 - **No real audit, certification, or compliance result.** All findings,
   scores, and assessments are synthetic lab data.

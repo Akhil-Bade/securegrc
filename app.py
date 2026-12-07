@@ -24,7 +24,7 @@ from src.database import connect, fetch_all, log_action
 from src.frameworks import NIST_CSF_VERSION, framework_progress
 from src.reports import REPORTS, build_report_text, export_pdf, risk_rows, rows_to_csv
 from src.risk import heatmap_counts, inherent_score, overall_risk_score, residual_score, severity_for_score
-from src.splunk import SPL_LIBRARY, event_summary, integration_status
+from src.splunk import SPL_LIBRARY, SplunkHECClient, event_summary, get_status, integration_status
 
 st.set_page_config(page_title="SecureGRC", layout="wide")
 DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "securegrc.db")
@@ -72,7 +72,7 @@ if st.sidebar.button("Sign out"):
 page = st.sidebar.selectbox("Module", ["Dashboard", "Risk Register", "Frameworks (NIST / ISO / SOC 2)",
                                        "Audit Management", "Vendor Risk", "Policy Management",
                                        "Splunk SIEM", "Reports", "Audit Log"])
-st.sidebar.caption("Splunk status: SIMULATED / NOT CONNECTED")
+st.sidebar.caption(f"Splunk status: {get_status()['mode']} — see the Splunk SIEM page")
 
 risks = risk_rows(conn)
 controls = fetch_all(conn, "controls")
@@ -243,8 +243,31 @@ elif page == "Policy Management":
 
 elif page == "Splunk SIEM":
     st.header("Splunk SIEM Integration")
-    st.error("Status: SIMULATED / NOT CONNECTED — no live Splunk instance is configured. "
-             "All events below are synthetic. Do not present this as a live integration.")
+    status = get_status()
+    if status["mode"] == "REAL":
+        st.success(f"Status: REAL — live Splunk HEC connection verified this session at {status['hec_url']} "
+                   f"(index {status['index']}, sourcetype {status['sourcetype']}).")
+        if status.get("last_test"):
+            st.write("Last test:", status["last_test"]["detail"])
+    else:
+        st.warning("Status: SIMULATED / NOT CONNECTED — no live Splunk instance is verified. "
+                   "All events below are synthetic. Do not present this as a live integration.")
+        st.write(status["note"])
+        st.write("To connect a real Splunk Enterprise trial on your own PC, follow "
+                 "`docs/SPLUNK_SETUP.md` — set SPLUNK_HEC_URL and SPLUNK_HEC_TOKEN, "
+                 "restart the app, then press 'Test Splunk connection' below.")
+    if can_edit("splunk"):
+        if st.button("Test Splunk connection"):
+            result = SplunkHECClient().test_connection()
+            log_action(conn, user["username"], "splunk_test",
+                       f"ok={result['ok']} — {result['detail']}")
+            if result["ok"]:
+                st.success(result["detail"])
+            else:
+                st.error(result["detail"])
+            st.rerun()
+    else:
+        st.info("Your role is read-only — only admin and grc_analyst roles can test the Splunk connection.")
     summ = event_summary(conn)
     st.write(f"Synthetic events ingested: **{summ['total']}** · Failed logins: **{summ['failed_logins']}**")
     st.write("By type:", summ["by_type"])
