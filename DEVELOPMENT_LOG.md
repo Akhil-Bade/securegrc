@@ -21,7 +21,7 @@
 - Docs written: README, INSTALLATION, ARCHITECTURE, TECHNICAL, TEST_CASES,
   TEST_RESULTS, LIMITATIONS, FUTURE, OWNERSHIP, INTERVIEW_PREP (40 Q&A),
   RESUME (6 bullets), LINKEDIN.
-- Git: local repo, author Akhil Reddy Bade. No push (parent handles GitHub).
+- Git: local repo, author Akhil Reddy. No push (parent handles GitHub).
 
 ## Decisions
 
